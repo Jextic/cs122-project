@@ -14,4 +14,4 @@ Our project will track and analyze pricing trends for various GPUs from online b
 - **Data Collection and Storage Plan:**\
   Importing Python's requests and BeautifulSoup libraries would help fetch the GPU names and prices from online websites. Some businesses like BestBuy also have a developer API that can be used to fetch data as well. Most likely, the raw data would be stored and organized in an Excel file.
 - **Data Analysis and Visualization Plan:**\
-  Analyzes the prices on different days and checks the trend of when the price is at the lowest to see when is the best place and best time to buy. We will use a time series graph to track the pricing on different websites and plot the time and date.
+  Analyzes the prices on different days and checks the trend of when the price is at the lowest to see the best place and time to buy. We will use a time series graph to track the pricing on different websites and plot the time and date.
