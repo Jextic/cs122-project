@@ -4,9 +4,9 @@ import json
 import requests
 import pandas as pd
 
-STATIC_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "static")
-os.makedirs(STATIC_DIR, exist_ok=True)
-DATA_PATH = os.path.join(STATIC_DIR, "gpu_prices.csv")
+static_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "static")
+os.makedirs(static_dir, exist_ok=True)
+data_path = os.path.join(static_dir, "gpu_prices.csv")
 
 GPU_PATH_URLS = {
     "RTX 5090": "rtx-5090",
@@ -29,7 +29,7 @@ def scrape_real_history(gpu_name, path_url):
     records = []
 
     try:
-        response = requests.get(url, timeout=10)
+        response = requests.get(url)
         text = response.text.replace('\\"', '"')
         match = re.search(r'"data":(\[\{"date":"2026-[^\]]+\}\])', text)
 
@@ -54,7 +54,6 @@ def scrape_real_history(gpu_name, path_url):
             print(f"[History] {gpu_name}: {len(data_points)} real days scraped")
     except Exception as e:
         print(f"[History] Error on {gpu_name}: {e}")
-
     return records
 
 
@@ -67,10 +66,9 @@ def main():
     df = pd.DataFrame(all_rows)
     df = df.drop_duplicates(subset=["date", "gpu_name", "store"], keep="last")
     df = df.sort_values(by=["gpu_name", "store", "date"])
-    df.to_csv(DATA_PATH, index=False)
+    df.to_csv(data_path, index=False)
 
-    print(f"\nSaved {len(df)} total rows to {DATA_PATH}")
-
+    print(f"\nSaved {len(df)} total rows to {data_path}")
 
 if __name__ == "__main__":
     main()
