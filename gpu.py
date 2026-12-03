@@ -1,6 +1,8 @@
 import os
 import pandas as pd
 
+from analysis import get_gpu_data, compute_stats, make_chart
+
 # import the Flask class from the flask module
 from flask import Flask
 
@@ -53,6 +55,38 @@ def filter_gpus():
             filtered_gpus.append(gpu)
 
     return render_template("index.html", gpus=filtered_gpus, brand=brand, search=search)
+
+
+@app.route("/chart", methods=["GET"])
+def gpu_chart():
+    df = pd.read_csv(DATA_PATH)
+    all_gpus = sorted(df["gpu_name"].unique())
+
+    selected_gpu = request.args.get("gpu", all_gpus[0])
+    days = request.args.get("days", "ALL")
+
+    stores = request.args.getlist("stores")
+    if len(stores) == 0 and "submitted" not in request.args:
+        stores = ["Lowest US Retailer", "Average US Retailer"]
+
+    show_trend = request.args.get("trend") == "on" or "submitted" not in request.args
+
+    filtered_df = get_gpu_data(DATA_PATH, selected_gpu, days, stores)
+    stats = compute_stats(filtered_df)
+
+    chart_path = os.path.join(BASE_DIR, "static", "chart.png")
+    has_chart = make_chart(filtered_df, selected_gpu, show_trend, chart_path)
+
+    return render_template(
+        "chart.html",
+        all_gpus=all_gpus,
+        selected_gpu=selected_gpu,
+        days=days,
+        stores=stores,
+        show_trend=show_trend,
+        stats=stats,
+        has_chart=has_chart,
+    )
 
 if __name__ == "__main__":
     app.run()
