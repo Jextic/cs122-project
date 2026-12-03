@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ selected_gpu }} - GPU Price Tracker</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 900px;
+            margin: 40px auto;
+            padding: 0 20px;
+            background-color: #2b2b2b;
+            background-image: url("/static/background.png");
+            background-repeat: repeat;
+            background-size: 150px 150px;
+        }
+        h1 {
+            text-align: center;
+            color: white;
+        }
+        .box {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+            margin-top: 20px;
+        }
+        .filter-bar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            text-align: center;
+        }
+        .stat {
+            background: #EEEEEE;
+            padding: 12px;
+            border-radius: 6px;
+        }
+        .chart-box {
+            text-align: center;
+        }
+        .chart-box img {
+            max-width: 100%;
+        }
+    </style>
+</head>
+<body>
+    <h1>{{ selected_gpu }} Price History</h1>
+
+    <div class="box">
+        <form class="filter-bar" action="/chart" method="GET">
+            <input type="hidden" name="submitted" value="1">
+
+            <select name="gpu">
+                {% for gpu in all_gpus %}
+                <option value="{{ gpu }}" {% if gpu == selected_gpu %}selected{% endif %}>{{ gpu }}</option>
+                {% endfor %}
+            </select>
+
+            <select name="days">
+                <option value="ALL" {% if days == "ALL" %}selected{% endif %}>All Time</option>
+                <option value="30" {% if days == "30" %}selected{% endif %}>Past 30 Days</option>
+                <option value="90" {% if days == "90" %}selected{% endif %}>Past 90 Days</option>
+                <option value="180" {% if days == "180" %}selected{% endif %}>Past 6 Months</option>
+            </select>
+
+            <label>
+                <input type="checkbox" name="stores" value="Lowest US Retailer"
+                    {% if "Lowest US Retailer" in stores %}checked{% endif %}>
+                Lowest Retailer
+            </label>
+
+            <label>
+                <input type="checkbox" name="stores" value="Average US Retailer"
+                    {% if "Average US Retailer" in stores %}checked{% endif %}>
+                Average Retailer
+            </label>
+
+            <label>
+                <input type="checkbox" name="trend" {% if show_trend %}checked{% endif %}>
+                Trend Line
+            </label>
+
+            <button type="submit">Update</button>
+            <a href="/home"><button type="button">Back</button></a>
+        </form>
+    </div>
+
+    {% if has_chart %}
+    <div class="box chart-box">
+        <img src="/static/chart.png" alt="{{ selected_gpu }} Price Chart">
+    </div>
+
+    <div class="box">
+        <div class="stats-grid">
+            <div class="stat">
+                <strong>Latest Price</strong><br>
+                ${{ stats.latest_price }}
+            </div>
+            <div class="stat">
+                <strong>Lowest Price</strong><br>
+                ${{ stats.min_price }} ({{ stats.min_date }})
+            </div>
+            <div class="stat">
+                <strong>Highest Price</strong><br>
+                ${{ stats.max_price }} ({{ stats.max_date }})
+            </div>
+            <div class="stat">
+                <strong>Average Price</strong><br>
+                ${{ stats.mean_price }}
+            </div>
+            <div class="stat">
+                <strong>Std Deviation</strong><br>
+                ${{ stats.std_dev }}
+            </div>
+            <div class="stat">
+                <strong>30-Day Trend</strong><br>
+                {{ stats.trend }} (${{ stats.monthly_change }}/mo)
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="box">
+        <p style="text-align: center;">No data found for the selected filters.</p>
+    </div>
+    {% endif %}
+</body>
+</html>
