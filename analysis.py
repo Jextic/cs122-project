@@ -75,15 +75,15 @@ def compute_stats(gpu_df):
     return stats
 
 
-def make_chart(gpu_df, gpu_name, show_trend, chart_path):
+def make_chart(gpu_df, gpu_name, stores, show_trend, chart_path):
     if len(gpu_df) == 0:
         return False
 
     plt.figure(figsize=(10, 5))
 
     lowest_df = gpu_df[gpu_df["store"] == "Lowest US Retailer"]
-    if len(lowest_df) > 0:
-        plt.plot(lowest_df["date"], lowest_df["price"], "b-", label="Lowest US Retailer")
+    if "Lowest US Retailer" in stores and len(lowest_df) > 0:
+        plt.plot(lowest_df["date"], lowest_df["price"], color="skyblue", label="Lowest US Retailer")
 
         if show_trend and len(lowest_df) > 1:
             x = np.arange(len(lowest_df))
@@ -97,17 +97,57 @@ def make_chart(gpu_df, gpu_name, show_trend, chart_path):
             )
 
     avg_df = gpu_df[gpu_df["store"] == "Average US Retailer"]
-    if len(avg_df) > 0:
-        plt.plot(avg_df["date"], avg_df["price"], "g-", label="Average US Retailer")
+    if "Average US Retailer" in stores and len(avg_df) > 0:
+        plt.plot(avg_df["date"], avg_df["price"], color="palegreen", label="Average US Retailer")
 
-    prices = gpu_df["price"].values
-    dates = gpu_df["date"].values
+        if show_trend and len(avg_df) > 1:
+            x = np.arange(len(avg_df))
+            p = np.polyfit(x, avg_df["price"].values, 1)
+            best_fit = p[0] * x + p[1]
+            plt.plot(
+                avg_df["date"],
+                best_fit,
+                "m--",
+                label="Average Trend: " + str(round(p[0], 2)) + " $/day",
+            )
 
-    min_idx = np.argmin(prices)
-    max_idx = np.argmax(prices)
+    if len(stores) == 0 and show_trend and len(avg_df) > 1:
+        x = np.arange(len(avg_df))
+        p = np.polyfit(x, avg_df["price"].values, 1)
+        best_fit = p[0] * x + p[1]
+        plt.plot(
+            avg_df["date"],
+            best_fit,
+            "r--",
+            label="Average Trend: " + str(round(p[0], 2)) + " $/day",
+        )
 
-    plt.text(dates[min_idx], prices[min_idx], "Lowest: $" + str(round(prices[min_idx], 2)))
-    plt.text(dates[max_idx], prices[max_idx], "Highest: $" + str(round(prices[max_idx], 2)))
+    if len(stores) > 0:
+        prices = gpu_df["price"].values
+        dates = gpu_df["date"].values
+
+        min_idx = np.argmin(prices)
+        max_idx = np.argmax(prices)
+
+        plt.plot(dates[min_idx], prices[min_idx], "go", markersize=3)
+        plt.plot(dates[max_idx], prices[max_idx], "ro", markersize=3)
+
+        plt.text(
+            dates[min_idx],
+            prices[min_idx],
+            "  ← Lowest: $" + str(round(prices[min_idx], 2)),
+            color="green",
+            fontweight="bold",
+            va="center",
+        )
+        plt.text(
+            dates[max_idx],
+            prices[max_idx],
+            "Highest: $" + str(round(prices[max_idx], 2)) + "→ ",
+            color="red",
+            fontweight="bold",
+            ha="right",
+        )
 
     plt.xlabel("Date")
     plt.ylabel("Price (USD)")

@@ -66,16 +66,19 @@ def gpu_chart():
     days = request.args.get("days", "ALL")
 
     stores = request.args.getlist("stores")
-    if len(stores) == 0 and "submitted" not in request.args:
+    if "submitted" not in request.args:
         stores = ["Lowest US Retailer", "Average US Retailer"]
-
-    show_trend = request.args.get("trend") == "on" or "submitted" not in request.args
+        show_trend = True
+    else:
+        show_trend = request.args.get("trend") == "on"
+        if len(stores) == 0 and not show_trend:
+            stores = ["Average US Retailer"]
 
     filtered_df = get_gpu_data(DATA_PATH, selected_gpu, days, stores)
     stats = compute_stats(filtered_df)
 
     chart_path = os.path.join(BASE_DIR, "static", "chart.png")
-    has_chart = make_chart(filtered_df, selected_gpu, show_trend, chart_path)
+    has_chart = make_chart(filtered_df, selected_gpu, stores, show_trend, chart_path)
 
     return render_template(
         "chart.html",
