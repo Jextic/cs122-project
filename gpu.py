@@ -93,3 +93,5 @@ def gpu_chart():
 
 if __name__ == "__main__":
     app.run()
+    # app.run(5001)
+    # Use this instead if running it normally does not work
